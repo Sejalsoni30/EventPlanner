@@ -4,23 +4,48 @@ interface CelebrateLogoProps {
   className?: string;
   size?: number; // size in pixels, default 36
   showGlow?: boolean;
+  variant?: "vector" | "3d";
 }
 
 export const CelebrateLogo: React.FC<CelebrateLogoProps> = ({
   className = "",
   size = 36,
   showGlow = true,
+  variant = "vector",
 }) => {
+  if (variant === "3d") {
+    return (
+      <div
+        className={`relative inline-flex items-center justify-center shrink-0 group ${className}`}
+        style={{ width: size, height: size }}
+        role="img"
+        aria-label="CelebrateAI Celebration Emblem (3D)"
+      >
+        {showGlow && (
+          <div
+            className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-500/30 via-violet-500/30 to-amber-500/30 blur-md pointer-events-none transition-all duration-500 group-hover:opacity-100 group-hover:blur-lg opacity-70"
+            aria-hidden="true"
+          />
+        )}
+        <img
+          src="./celebrateai_app_logo.jpg"
+          alt="CelebrateAI Logo"
+          className="w-full h-full object-cover rounded-2xl relative shadow-lg shadow-black/50 border border-amber-400/40 transition-transform duration-300 group-hover:scale-105"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 group ${className}`}
       style={{ width: size, height: size }}
       role="img"
       aria-label="CelebrateAI Celebration Emblem"
     >
       {showGlow && (
         <div
-          className="absolute inset-0 rounded-2xl bg-amber-500/20 blur-md pointer-events-none transition-all duration-500"
+          className="absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-amber-500/25 via-violet-500/20 to-amber-400/30 blur-md pointer-events-none transition-all duration-500 group-hover:scale-110 group-hover:opacity-100 opacity-70"
           aria-hidden="true"
         />
       )}
@@ -28,107 +53,148 @@ export const CelebrateLogo: React.FC<CelebrateLogoProps> = ({
         viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full relative drop-shadow-md transition-transform duration-300 hover:scale-105"
+        className="w-full h-full relative drop-shadow-lg transition-transform duration-300 group-hover:scale-105"
       >
         <defs>
-          <linearGradient id="logoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1e1a33" />
-            <stop offset="50%" stopColor="#0d0e18" />
-            <stop offset="100%" stopColor="#08080f" />
+          {/* Deep Obsidian-Cosmic Canvas */}
+          <linearGradient id="coolLogoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1a142c" />
+            <stop offset="45%" stopColor="#0d0e1a" />
+            <stop offset="100%" stopColor="#06070c" />
           </linearGradient>
 
-          <linearGradient id="logoBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fef08a" stopOpacity="0.9" />
-            <stop offset="50%" stopColor="#d97706" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.8" />
-          </linearGradient>
-
-          <linearGradient id="logoGoldCore" x1="15%" y1="10%" x2="85%" y2="90%">
+          {/* Liquid 24K Gold & Platinum Core */}
+          <linearGradient id="coolLogoGold" x1="10%" y1="10%" x2="90%" y2="90%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="20%" stopColor="#fef08a" />
-            <stop offset="55%" stopColor="#f59e0b" />
-            <stop offset="85%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#92400e" />
+            <stop offset="18%" stopColor="#fef08a" />
+            <stop offset="45%" stopColor="#f59e0b" />
+            <stop offset="78%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#78350f" />
           </linearGradient>
 
-          <linearGradient id="logoSecFlare" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#b45309" stopOpacity="0.7" />
+          {/* AI Intelligence Violet Flare */}
+          <linearGradient id="coolLogoViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#f5d0fe" />
+            <stop offset="40%" stopColor="#c084fc" />
+            <stop offset="85%" stopColor="#818cf8" />
+            <stop offset="100%" stopColor="#4f46e5" />
           </linearGradient>
 
-          <radialGradient id="logoCenterGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.45" />
-            <stop offset="60%" stopColor="#d97706" stopOpacity="0.15" />
-            <stop offset="100%" stopColor="#b45309" stopOpacity="0" />
+          {/* Metallic Dual-Tone Rim Border */}
+          <linearGradient id="coolLogoBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fef08a" stopOpacity="0.95" />
+            <stop offset="35%" stopColor="#f59e0b" stopOpacity="0.8" />
+            <stop offset="70%" stopColor="#a855f7" stopOpacity="0.75" />
+            <stop offset="100%" stopColor="#6366f1" stopOpacity="0.9" />
+          </linearGradient>
+
+          {/* Soft Ambient Radial Flare */}
+          <radialGradient id="coolLogoCenterGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
+            <stop offset="45%" stopColor="#a855f7" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#312e81" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Squircle Base with Gold Border */}
+        {/* Squircle Base with Metallic Double Border */}
         <rect
-          x="2"
-          y="2"
-          width="60"
-          height="60"
-          rx="16"
-          fill="url(#logoBgGrad)"
-          stroke="url(#logoBorderGrad)"
+          x="2.5"
+          y="2.5"
+          width="59"
+          height="59"
+          rx="17"
+          fill="url(#coolLogoBg)"
+          stroke="url(#coolLogoBorder)"
           strokeWidth="1.75"
         />
+        <rect
+          x="4.5"
+          y="4.5"
+          width="55"
+          height="55"
+          rx="15"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="0.5"
+          strokeOpacity="0.12"
+        />
 
-        {/* Center Glow */}
-        <circle cx="32" cy="32" r="26" fill="url(#logoCenterGlow)" />
+        {/* Ambient Center Glow */}
+        <circle cx="32" cy="32" r="25" fill="url(#coolLogoCenterGlow)" />
 
-        {/* Celestial Orbit Ring */}
+        {/* Celebration Celestial Orbit Arc with Dotted Stardust */}
         <circle
           cx="32"
           cy="32"
-          r="22"
-          stroke="url(#logoGoldCore)"
-          strokeWidth="0.8"
-          strokeDasharray="2 3"
-          strokeOpacity="0.45"
+          r="21.5"
+          stroke="url(#coolLogoGold)"
+          strokeWidth="0.85"
+          strokeDasharray="2.5 3.5"
+          strokeOpacity="0.4"
         />
 
-        {/* Diagonal Secondary 4-Point Star */}
+        {/* Interlocking 'C' Ribbon Arch (Representing Celebrate & Connection) */}
+        <path
+          d="M 44 20 C 37 13, 21 15, 17 26 C 13 37, 21 49, 36 50 C 43 50.5, 47 46, 47 46"
+          stroke="url(#coolLogoViolet)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeOpacity="0.85"
+        />
+
+        {/* Diagonal 4-Point Prismatic AI Starlight */}
         <g transform="rotate(45 32 32)">
           <path
-            d="M 32 15 Q 32 32 15 32 Q 32 32 32 49 Q 32 32 49 32 Q 32 32 32 15 Z"
-            fill="url(#logoSecFlare)"
+            d="M 32 14 Q 32 32 14 32 Q 32 32 32 50 Q 32 32 50 32 Q 32 32 32 14 Z"
+            fill="url(#coolLogoViolet)"
+            opacity="0.88"
           />
         </g>
 
-        {/* Primary Majestic 4-Point Celebration Star */}
+        {/* Primary Majestic 4-Point Celebration Supernova Star */}
         <path
-          d="M 32 8 Q 32 32 8 32 Q 32 32 32 56 Q 32 32 56 32 Q 32 32 32 8 Z"
-          fill="url(#logoGoldCore)"
+          d="M 32 7 Q 32 32 7 32 Q 32 32 32 57 Q 32 32 57 32 Q 32 32 32 7 Z"
+          fill="url(#coolLogoGold)"
         />
 
-        {/* Corner Celebration Sparkles */}
+        {/* Faceted Light & Shadow Crease Overlays (3D Gem Effect) */}
+        <path
+          d="M 32 7 Q 32 32 32 57 L 32 32 Z"
+          fill="#ffffff"
+          opacity="0.25"
+        />
+        <path
+          d="M 7 32 Q 32 32 57 32 L 32 32 Z"
+          fill="#000000"
+          opacity="0.15"
+        />
+
+        {/* Micro Effervescent Celebration Sparkles */}
         <path
           d="M 17 14 Q 17 17 14 17 Q 17 17 17 20 Q 17 17 20 17 Q 17 17 17 14 Z"
-          fill="#fde68a"
-          opacity="0.85"
+          fill="#fef08a"
+          opacity="0.9"
         />
         <path
           d="M 47 14 Q 47 17 44 17 Q 47 17 47 20 Q 47 17 50 17 Q 47 17 47 14 Z"
-          fill="#fde68a"
-          opacity="0.85"
+          fill="#c084fc"
+          opacity="0.95"
         />
         <path
-          d="M 17 44 Q 17 47 14 47 Q 17 47 17 50 Q 17 47 20 47 Q 17 47 17 44 Z"
-          fill="#fde68a"
-          opacity="0.7"
+          d="M 16 46 Q 16 48.5 13.5 48.5 Q 16 48.5 16 51 Q 16 48.5 18.5 48.5 Q 16 48.5 16 46 Z"
+          fill="#fef08a"
+          opacity="0.75"
         />
         <path
-          d="M 47 44 Q 47 47 44 47 Q 47 47 47 50 Q 47 47 50 47 Q 47 47 47 44 Z"
-          fill="#fde68a"
-          opacity="0.7"
+          d="M 48 45 Q 48 47.5 45.5 47.5 Q 48 47.5 48 50 Q 48 47.5 50.5 47.5 Q 48 47.5 48 45 Z"
+          fill="#fde047"
+          opacity="0.8"
         />
 
-        {/* Center Diamond Core Jewel */}
-        <circle cx="32" cy="32" r="4" fill="#ffffff" />
-        <circle cx="32" cy="32" r="2" fill="#fffbeb" />
+        {/* Core Diamond Jewel */}
+        <circle cx="32" cy="32" r="4.5" fill="#ffffff" />
+        <circle cx="32" cy="32" r="2.2" fill="#fef9c3" />
+        <circle cx="31.2" cy="31.2" r="0.8" fill="#ffffff" />
       </svg>
     </div>
   );
