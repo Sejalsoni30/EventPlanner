@@ -219,7 +219,7 @@ export default function LandingPage({ onGetStarted }: Props) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.5 }}
-          className="mb-6 inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-sm font-semibold"
+          className="hero-event-badge mb-6 inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-sm font-semibold transition-all"
           style={{
             background: `rgba(${current.color === "#d4af37" ? "212,175,55" : current.color === "#f59e0b" ? "245,158,11" : current.color === "#3b82f6" ? "59,130,246" : current.color === "#f97316" ? "249,115,22" : current.color === "#10b981" ? "16,185,129" : "6,182,212"},0.12)`,
             borderColor: `${current.color}40`,
@@ -227,7 +227,7 @@ export default function LandingPage({ onGetStarted }: Props) {
           }}
         >
           <span className="text-lg">{current.emoji}</span>
-          <span>Now planning: {current.label}</span>
+          <span className="hero-event-badge-text font-bold">Now planning: {current.label}</span>
           <motion.div
             animate={{ opacity: [1, 0, 1] }}
             transition={{ duration: 1.2, repeat: Infinity }}
@@ -243,13 +243,13 @@ export default function LandingPage({ onGetStarted }: Props) {
           transition={{ duration: 0.8, delay: 0.1 }}
         >
           <h1 className="text-5xl sm:text-7xl lg:text-8xl font-editorial font-bold leading-[1.05] tracking-tight mb-6">
-            <span className="bg-gradient-to-br from-white via-stone-100 to-stone-300 bg-clip-text text-transparent">
+            <span className="hero-headline-primary bg-gradient-to-br from-white via-stone-100 to-stone-300 bg-clip-text text-transparent">
               Plan Events
             </span>
             <br />
             <span className="relative">
               <span
-                className="bg-clip-text text-transparent"
+                className="hero-headline-secondary bg-clip-text text-transparent"
                 style={{
                   backgroundImage: "linear-gradient(135deg, #d4af37 0%, #f5e07a 30%, #b8860b 60%, #d4af37 100%)",
                   backgroundSize: "200% 200%",
@@ -258,7 +258,7 @@ export default function LandingPage({ onGetStarted }: Props) {
                 Like a Legend
               </span>
               {/* Underline glow */}
-              <span className="absolute -bottom-2 left-0 right-0 h-1 rounded-full opacity-60"
+              <span className="hero-headline-underline absolute -bottom-2 left-0 right-0 h-1 rounded-full opacity-60"
                 style={{ background: "linear-gradient(90deg, transparent, #d4af37, transparent)" }} />
             </span>
           </h1>
@@ -268,7 +268,7 @@ export default function LandingPage({ onGetStarted }: Props) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25 }}
-          className="text-lg sm:text-xl text-stone-300 max-w-3xl mx-auto leading-relaxed mb-8 font-sans"
+          className="hero-subtext text-lg sm:text-xl text-stone-300 max-w-3xl mx-auto leading-relaxed mb-8 font-sans"
         >
           No more messy spreadsheets, chaotic vendor threads, or last-minute panic.
           CelebrateAI orchestrates your budgets, hourly itineraries, guest RSVPs, seating charts, and vendor communication into an effortless, adaptive command center—in under 60 seconds.
@@ -303,12 +303,12 @@ export default function LandingPage({ onGetStarted }: Props) {
           <button
             onClick={() => setShowVideoPlaceholder(true)}
             aria-label="Watch product demo"
-            className="flex items-center gap-2.5 px-6 py-4 rounded-2xl border border-white/15 text-stone-300 hover:text-white hover:border-white/30 bg-white/5 hover:bg-white/10 font-semibold cursor-pointer transition-all"
+            className="hero-watch-demo-btn flex items-center gap-2.5 px-6 py-4 rounded-2xl border border-white/15 text-stone-300 hover:text-white hover:border-white/30 bg-white/5 hover:bg-white/10 font-semibold cursor-pointer transition-all"
           >
             <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
               <Play className="w-3.5 h-3.5 text-amber-400 ml-0.5" aria-hidden="true" />
             </div>
-            Watch Demo
+            <span>Watch Demo</span>
           </button>
         </motion.div>
 
@@ -320,7 +320,7 @@ export default function LandingPage({ onGetStarted }: Props) {
           className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-stone-400 max-w-4xl mx-auto"
         >
           {["✅ No credit card required", "✅ Setup in 60 seconds", "✅ Works without API key", "✅ ₹ INR & $ USD Support", "✅ Last-Minute Adaptability", "✅ 81/81 tests passing"].map((badge) => (
-            <span key={badge} className="font-medium px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-stone-300 backdrop-blur-sm">{badge}</span>
+            <span key={badge} className="trust-badge font-medium px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-stone-300 backdrop-blur-sm">{badge}</span>
           ))}
         </motion.div>
 
@@ -806,11 +806,11 @@ export default function LandingPage({ onGetStarted }: Props) {
             <h2 className="text-5xl sm:text-6xl font-editorial font-bold text-white mb-5 leading-tight">
               Your Perfect Event
               <br />
-              <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+              <span className="cta-headline-accent bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
                 Starts Here
               </span>
             </h2>
-            <p className="text-stone-400 text-xl mb-10 leading-relaxed font-sans">
+            <p className="cta-subtext text-stone-400 text-xl mb-10 leading-relaxed font-sans">
               Join thousands of event professionals who plan smarter, faster, and more beautifully with CelebrateAI.
             </p>
 

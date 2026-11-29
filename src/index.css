@@ -374,6 +374,95 @@ html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* ─── Light Mode Overrides for Landing Page ─── */
+html.light .hero-headline-primary,
+[data-theme="light"] .hero-headline-primary {
+  background: linear-gradient(135deg, #1f140a 0%, #36220f 45%, #1f140a 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #1f140a !important;
+  font-weight: 800 !important;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
+}
+
+html.light .hero-headline-secondary,
+[data-theme="light"] .hero-headline-secondary {
+  background-image: linear-gradient(135deg, #78350f 0%, #b45309 35%, #92400e 70%, #78350f 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #78350f !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(180, 83, 9, 0.2) !important;
+}
+
+html.light .hero-headline-underline,
+[data-theme="light"] .hero-headline-underline {
+  background: linear-gradient(90deg, transparent, #b45309, transparent) !important;
+  opacity: 0.8 !important;
+}
+
+html.light .hero-subtext,
+[data-theme="light"] .hero-subtext {
+  color: #2b1f14 !important; /* Deep warm espresso charcoal, high contrast WCAG AAA */
+  font-weight: 500 !important;
+}
+
+html.light .hero-event-badge,
+[data-theme="light"] .hero-event-badge {
+  background-color: #ffffff !important;
+  border: 1.5px solid rgba(197, 151, 50, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(160, 110, 30, 0.1) !important;
+}
+html.light .hero-event-badge-text,
+[data-theme="light"] .hero-event-badge-text {
+  color: #78350f !important;
+}
+
+html.light .hero-watch-demo-btn,
+[data-theme="light"] .hero-watch-demo-btn {
+  background-color: #ffffff !important;
+  border: 1.5px solid rgba(197, 151, 50, 0.35) !important;
+  color: #1f140a !important;
+  box-shadow: 0 4px 16px rgba(160, 110, 30, 0.08) !important;
+  font-weight: 700 !important;
+}
+html.light .hero-watch-demo-btn:hover,
+[data-theme="light"] .hero-watch-demo-btn:hover {
+  background-color: #fff9ed !important;
+  border-color: #b45309 !important;
+  color: #92400e !important;
+  box-shadow: 0 8px 24px rgba(160, 110, 30, 0.14) !important;
+}
+html.light .hero-watch-demo-btn div,
+[data-theme="light"] .hero-watch-demo-btn div {
+  background-color: #fef3c7 !important;
+}
+html.light .hero-watch-demo-btn svg,
+[data-theme="light"] .hero-watch-demo-btn svg {
+  color: #92400e !important;
+}
+
+html.light .trust-badge,
+[data-theme="light"] .trust-badge {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(197, 151, 50, 0.3) !important;
+  color: #2b1d10 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(160, 110, 30, 0.06) !important;
+}
+
+html.light .cta-headline-accent,
+[data-theme="light"] .cta-headline-accent {
+  background: linear-gradient(135deg, #78350f 0%, #b45309 45%, #92400e 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #78350f !important;
+}
+
+html.light .cta-subtext,
+[data-theme="light"] .cta-subtext {
+  color: #2e2114 !important;
+}
+
 html.light .brand-wordmark,
 [data-theme="light"] .brand-wordmark {
   background: none !important;
