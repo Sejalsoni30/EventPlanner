@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Sun, Moon } from "lucide-react";
+import { Sparkles, Moon } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 
 interface ThemeToggleProps {
@@ -22,11 +22,11 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       onClick={toggleTheme}
       id="theme-toggle-btn"
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      title={isDark ? "Switch to Light Mode (Ivory Elegance)" : "Switch to Dark Mode (Midnight Obsidian)"}
+      title={isDark ? "Switch to Champagne Atelier (24K Gold Luxe)" : "Switch to Midnight Obsidian (Dark Mode)"}
       className={`relative inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
         isDark
           ? "bg-white/5 hover:bg-white/10 active:bg-white/15 border-white/15 text-amber-200 hover:text-amber-100 shadow-sm focus-visible:ring-amber-400/50"
-          : "bg-white hover:bg-amber-50 active:bg-amber-100/80 border-slate-900/10 hover:border-amber-400/50 text-slate-800 hover:text-amber-900 shadow-sm shadow-slate-900/5 focus-visible:ring-amber-500/50"
+          : "bg-gradient-to-r from-[#fffbf0] via-[#fff5da] to-[#ffeed0] hover:from-[#fff5da] hover:to-[#ffe7be] active:bg-[#ffe2ae] border-amber-400/50 hover:border-amber-500 text-[#68420e] hover:text-[#4a2e07] shadow-sm shadow-amber-900/10 focus-visible:ring-amber-500/50"
       } ${className}`}
     >
       <div className="relative w-4 h-4 flex items-center justify-center">
@@ -40,14 +40,14 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
           {isDark ? (
             <Moon className="w-4 h-4 text-amber-400" aria-hidden="true" />
           ) : (
-            <Sun className="w-4 h-4 text-amber-600" aria-hidden="true" />
+            <Sparkles className="w-4 h-4 text-amber-600 fill-amber-400/40" aria-hidden="true" />
           )}
         </motion.div>
       </div>
 
       {showLabel && (
         <span className="hidden sm:inline font-medium">
-          {isDark ? "Light Mode" : "Dark Mode"}
+          {isDark ? "Champagne Luxe" : "Midnight Mode"}
         </span>
       )}
     </motion.button>
