@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { EventPlan, GuestMilestone, EventType, WorkspaceMode } from "../types";
-import { formatCurrency } from "../utils/budgetCalculator";
+import type { EventPlan, GuestMilestone, EventType, WorkspaceMode, ItineraryItem } from "../types";
+import { formatCurrency, calculateBudgetDistribution } from "../utils/budgetCalculator";
 import BudgetBreakdown from "./BudgetBreakdown";
 import ItineraryTimeline from "./ItineraryTimeline";
 import ChecklistBoard from "./ChecklistBoard";
@@ -100,7 +100,18 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
   const [currentVenue, setCurrentVenue] = useState(plan.formData.venue || "The Grand Ballroom");
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  const { formData, budgetDistribution, itinerary, milestones, vendorScripts, generatedAt } = plan;
+  const [currentPlan, setCurrentPlan] = useState<EventPlan>(plan);
+  const [adaptiveToast, setAdaptiveToast] = useState<string | null>(null);
+
+  // Synchronize when parent plan updates
+  useEffect(() => {
+    setCurrentPlan(plan);
+    if (plan.formData.venue) {
+      setCurrentVenue(plan.formData.venue);
+    }
+  }, [plan]);
+
+  const { formData, budgetDistribution, itinerary, milestones, vendorScripts, generatedAt } = currentPlan;
   const theme = EVENT_TYPE_THEMES[formData.eventType] || EVENT_TYPE_THEMES.Birthday;
 
   useEffect(() => {
@@ -110,6 +121,52 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleUpdateGuestCount = (newCount: number) => {
+    if (newCount < 1) return;
+    setCurrentPlan((prev) => ({
+      ...prev,
+      formData: { ...prev.formData, guestCount: newCount },
+    }));
+    setAdaptiveToast(`⚡ Headcount adapted to ${newCount.toLocaleString()} attendees. Recalculated per-head budget & seating alerts.`);
+    setTimeout(() => setAdaptiveToast(null), 4000);
+  };
+
+  const handleUpdateBudget = (newBudget: number) => {
+    if (newBudget <= 0) return;
+    const newDistribution = calculateBudgetDistribution(newBudget, currentPlan.formData.currency);
+    setCurrentPlan((prev) => ({
+      ...prev,
+      formData: { ...prev.formData, budget: newBudget },
+      budgetDistribution: newDistribution,
+    }));
+    setAdaptiveToast(`⚡ Total budget adjusted to ${formatCurrency(newBudget, currentPlan.formData.currency)}. All 5 tiers dynamically re-allocated.`);
+    setTimeout(() => setAdaptiveToast(null), 4000);
+  };
+
+  const handleVenueChange = (newVenue: string) => {
+    setCurrentVenue(newVenue);
+    setCurrentPlan((prev) => ({
+      ...prev,
+      formData: { ...prev.formData, venue: newVenue },
+    }));
+    setAdaptiveToast(`📍 Venue updated to "${newVenue}". Map & invitations synchronized.`);
+    setTimeout(() => setAdaptiveToast(null), 4000);
+  };
+
+  const handleItineraryUpdate = (newItinerary: ItineraryItem[]) => {
+    setCurrentPlan((prev) => ({
+      ...prev,
+      itinerary: newItinerary,
+    }));
+    setAdaptiveToast(`⏱️ Hourly itinerary updated with ${newItinerary.length} scheduled phases.`);
+    setTimeout(() => setAdaptiveToast(null), 4000);
+  };
+
+  const handleMilestonesChange = (updatedMilestones: GuestMilestone[]) => {
+    setCurrentPlan((prev) => ({ ...prev, milestones: updatedMilestones }));
+    onMilestonesUpdate(updatedMilestones);
+  };
 
   const handleExportClick = () => {
     // Opens the bespoke Invitation Card Studio
@@ -229,6 +286,93 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
           </button>
         </div>
 
+        {/* Adaptive Event Controls Toolbar (Organizer Mode) */}
+        {workspaceMode === "organizer" && (
+          <div className="mb-6 p-4 rounded-3xl bg-white/5 border border-amber-500/25 backdrop-blur-md">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="p-2 rounded-xl bg-amber-500/20 text-amber-300">
+                  <Sparkles className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    Last-Minute Adaptive Controls
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      Live Recalculation
+                    </span>
+                  </h3>
+                  <p className="text-xs text-stone-400">
+                    Adjust attendees or financial budget on the fly—5 budget tiers, per-head costs & seating automatically update.
+                  </p>
+                </div>
+              </div>
+
+              {/* Quick Steppers & Adjustment Inputs */}
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                {/* Guest Count Stepper */}
+                <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-2xl px-3 py-1.5">
+                  <span className="text-stone-400 font-semibold">Guests:</span>
+                  <button
+                    onClick={() => handleUpdateGuestCount(Math.max(1, formData.guestCount - 10))}
+                    className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer transition-colors"
+                    title="Decrease guests by 10"
+                    aria-label="Decrease attendees"
+                  >
+                    -
+                  </button>
+                  <span className="font-bold text-white px-1 font-mono min-w-[36px] text-center">
+                    {formData.guestCount}
+                  </span>
+                  <button
+                    onClick={() => handleUpdateGuestCount(formData.guestCount + 10)}
+                    className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer transition-colors"
+                    title="Increase guests by 10"
+                    aria-label="Increase attendees"
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* Quick Budget Adjuster */}
+                <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-2xl px-3 py-1.5">
+                  <span className="text-stone-400 font-semibold">Budget:</span>
+                  <button
+                    onClick={() => handleUpdateBudget(Math.max(10000, formData.budget - (formData.currency === "INR" ? 50000 : 5000)))}
+                    className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition-colors"
+                    title="Decrease budget"
+                  >
+                    -{formData.currency === "INR" ? "₹50k" : "$5k"}
+                  </button>
+                  <span className="font-bold text-amber-300 px-1 font-mono">
+                    {formatCurrency(formData.budget, formData.currency)}
+                  </span>
+                  <button
+                    onClick={() => handleUpdateBudget(formData.budget + (formData.currency === "INR" ? 50000 : 5000))}
+                    className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition-colors"
+                    title="Increase budget"
+                  >
+                    +{formData.currency === "INR" ? "₹50k" : "$5k"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Adaptive Toast Feedback */}
+            <AnimatePresence>
+              {adaptiveToast && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="mt-3 p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-semibold text-center"
+                >
+                  {adaptiveToast}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
         {/* ═══════════════════════════════════════════════════════════════
             CONDITIONAL WORKSPACE MODES: ORGANIZER vs GUEST
             ═══════════════════════════════════════════════════════════════ */}
@@ -317,7 +461,10 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                   {/* Left: Smart Budget Allocator */}
                   <div className="xl:col-span-1 space-y-6">
-                    <BudgetBreakdown distribution={budgetDistribution} />
+                    <BudgetBreakdown
+                      distribution={budgetDistribution}
+                      guestCount={formData.guestCount}
+                    />
                   </div>
 
                   {/* Right: Hourly Itinerary */}
@@ -326,6 +473,7 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
                       itinerary={itinerary}
                       eventName={formData.eventName}
                       eventDate={formData.eventDate}
+                      onUpdateItinerary={handleItineraryUpdate}
                     />
                   </div>
                 </div>
@@ -334,12 +482,12 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
                 <VenueMap
                   venue={currentVenue}
                   eventName={formData.eventName}
-                  onUpdateVenue={(v) => setCurrentVenue(v)}
+                  onUpdateVenue={handleVenueChange}
                 />
 
                 {/* Full Width Kanban & Communication Scripts */}
                 <div className="space-y-6">
-                  <ChecklistBoard milestones={milestones} onUpdate={onMilestonesUpdate} />
+                  <ChecklistBoard milestones={milestones} onUpdate={handleMilestonesChange} />
                   <VendorScripts scripts={vendorScripts} />
                 </div>
 
@@ -398,7 +546,7 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
               transition={{ duration: 0.25 }}
             >
               <GuestCelebrationPortal
-                plan={{ ...plan, formData: { ...plan.formData, venue: currentVenue } }}
+                plan={{ ...currentPlan, formData: { ...currentPlan.formData, venue: currentVenue } }}
                 onOpenInvitation={() => setIsInvitationOpen(true)}
               />
             </motion.div>
@@ -510,7 +658,7 @@ export default function EventDashboard({ plan, onReset, onMilestonesUpdate }: Pr
 
       {/* Bespoke Invitation Card Modal */}
       <InvitationCardModal
-        plan={{ ...plan, formData: { ...plan.formData, venue: currentVenue } }}
+        plan={{ ...currentPlan, formData: { ...currentPlan.formData, venue: currentVenue } }}
         isOpen={isInvitationOpen}
         onClose={() => setIsInvitationOpen(false)}
       />

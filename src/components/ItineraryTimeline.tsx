@@ -1,12 +1,13 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { ItineraryItem } from "../types";
-import { Clock, User, CalendarPlus, Download, Check } from "lucide-react";
+import { Clock, User, CalendarPlus, Download, Check, Plus, FastForward } from "lucide-react";
 
 interface Props {
   itinerary: ItineraryItem[];
   eventName?: string;
   eventDate?: string;
+  onUpdateItinerary?: (itinerary: ItineraryItem[]) => void;
 }
 
 const CATEGORY_STYLES: Record<
@@ -90,14 +91,49 @@ function getRelativeTime(timeStr: string, firstTimeStr: string): string {
   }
 }
 
+function shiftTime(timeStr: string, minutesDelta: number): string {
+  try {
+    const match = timeStr.match(/(\d+):(\d+)/);
+    if (!match) return timeStr;
+    let h = parseInt(match[1], 10);
+    let m = parseInt(match[2], 10);
+    let totalMins = h * 60 + m + minutesDelta;
+    if (totalMins < 0) totalMins += 24 * 60;
+    totalMins = totalMins % (24 * 60);
+    const newH = String(Math.floor(totalMins / 60)).padStart(2, "0");
+    const newM = String(totalMins % 60).padStart(2, "0");
+    return `${newH}:${newM}`;
+  } catch {
+    return timeStr;
+  }
+}
+
 export default function ItineraryTimeline({
   itinerary,
   eventName = "CelebrateAI Event",
   eventDate,
+  onUpdateItinerary,
 }: Props) {
+  const [items, setItems] = useState<ItineraryItem[]>(itinerary);
   const [copiedIcs, setCopiedIcs] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  if (itinerary.length === 0) {
+  // New Phase Form state
+  const [newTime, setNewTime] = useState("18:30");
+  const [newTitle, setNewTitle] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [newPoc, setNewPoc] = useState("Stage Coordinator");
+  const [newDuration, setNewDuration] = useState("30 mins");
+  const [newCategory, setNewCategory] = useState<ItineraryItem["category"]>("Program");
+
+  // Sync if prop updates
+  useEffect(() => {
+    setItems(itinerary);
+  }, [itinerary]);
+
+  if (items.length === 0) {
     return (
       <section
         aria-labelledby="itinerary-heading"
@@ -111,14 +147,45 @@ export default function ItineraryTimeline({
     );
   }
 
-  const firstTime = itinerary[0]?.time ?? "";
+  const firstTime = items[0]?.time ?? "";
+
+  const handleShift = (minutes: number) => {
+    const shifted = items.map((it) => ({
+      ...it,
+      time: shiftTime(it.time, minutes),
+    }));
+    setItems(shifted);
+    if (onUpdateItinerary) onUpdateItinerary(shifted);
+    setToastMessage(`⚡ Timeline shifted by ${minutes > 0 ? `+${minutes}` : minutes} minutes across all phases.`);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const handleCreatePhase = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+    const newPhase: ItineraryItem = {
+      time: newTime,
+      title: newTitle.trim(),
+      description: newDesc.trim() || "Configured celebration phase.",
+      poc: newPoc.trim() || "Event Coordinator",
+      duration: newDuration.trim() || "30 mins",
+      category: newCategory,
+    };
+    const updated = [...items, newPhase].sort((a, b) => a.time.localeCompare(b.time));
+    setItems(updated);
+    if (onUpdateItinerary) onUpdateItinerary(updated);
+    setNewTitle("");
+    setNewDesc("");
+    setShowAddForm(false);
+    setToastMessage(`✅ Added "${newPhase.title}" at ${newPhase.time}`);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   // Generates RFC-5545 compliant .ics file for Google Calendar / Apple Calendar
   const handleExportICS = () => {
     const dateStr = eventDate ? eventDate.replace(/-/g, "") : "20271020";
 
-    const calendarEvents = itinerary.map((item, idx) => {
-      // Derive approximate 24hr time
+    const calendarEvents = items.map((item, idx) => {
       let h = 9 + idx;
       if (h > 23) h = 23;
       const startHour = String(h).padStart(2, "0");
@@ -166,9 +233,9 @@ export default function ItineraryTimeline({
       `========================================`,
       `📅 ${eventName} — Schedule & Itinerary`,
       `Date: ${eventDate || "TBD"}`,
-      `Total Activities: ${itinerary.length}`,
+      `Total Activities: ${items.length}`,
       `========================================\n`,
-      ...itinerary.map(
+      ...items.map(
         (it) =>
           `[${it.time}] (${it.duration}) ${it.title}\n` +
           `Category: ${it.category} | POC: ${it.poc}\n` +
@@ -184,6 +251,8 @@ export default function ItineraryTimeline({
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  const displayItems = categoryFilter === "All" ? items : items.filter((it) => it.category === categoryFilter);
 
   return (
     <section
@@ -204,17 +273,26 @@ export default function ItineraryTimeline({
               </span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              {itinerary.length} scheduled phases from setup to teardown
+              {items.length} scheduled phases from setup to teardown
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2 flex-wrap">
+          {/* Add Phase Trigger */}
+          <button
+            onClick={() => setShowAddForm(!showAddForm)}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 rounded-xl text-xs font-bold transition-all cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Phase</span>
+          </button>
+
           <button
             onClick={handleExportICS}
             aria-label="Export itinerary to calendar .ics"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-pink-500/40 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-pink-500"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-pink-500/40 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-pink-500 cursor-pointer"
           >
             {copiedIcs ? (
               <>
@@ -232,7 +310,7 @@ export default function ItineraryTimeline({
           <button
             onClick={handleDownloadSummary}
             aria-label="Download itinerary text summary"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-purple-500/40 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-purple-500/40 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-purple-400" />
             <span>Summary</span>
@@ -240,17 +318,177 @@ export default function ItineraryTimeline({
         </div>
       </div>
 
+      {/* Adaptive Last-Minute Time Shifter Controls */}
+      <div className="mb-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 text-stone-300 font-semibold">
+          <FastForward className="w-4 h-4 text-amber-400" />
+          <span>Last-Minute Delay Adaptability:</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => handleShift(-15)}
+            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-stone-300 hover:text-white cursor-pointer font-mono"
+            title="Shift timeline 15 minutes earlier"
+          >
+            -15m
+          </button>
+          <button
+            onClick={() => handleShift(15)}
+            className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 cursor-pointer font-bold font-mono"
+            title="Shift timeline 15 minutes later for delay"
+          >
+            +15m Delay
+          </button>
+          <button
+            onClick={() => handleShift(30)}
+            className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 cursor-pointer font-bold font-mono"
+            title="Shift timeline 30 minutes later for delay"
+          >
+            +30m Delay
+          </button>
+        </div>
+      </div>
+
+      {/* Feedback Toast */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="mb-4 p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold text-center"
+          >
+            {toastMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Add Custom Phase Inline Form */}
+      <AnimatePresence>
+        {showAddForm && (
+          <motion.form
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            onSubmit={handleCreatePhase}
+            className="mb-6 p-4 rounded-2xl bg-white/5 border border-amber-500/30 space-y-3"
+          >
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Plus className="w-4 h-4 text-amber-400" />
+              <span>Add Custom Event Phase / Activity</span>
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label className="block text-stone-400 mb-1">Time (24hr)</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 19:30"
+                  value={newTime}
+                  onChange={(e) => setNewTime(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-white focus:outline-none focus:border-amber-400 font-mono"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-stone-400 mb-1">Phase Title</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Surprise Toast & Fireworks Reveal"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label className="block text-stone-400 mb-1">Point of Contact (POC)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Best Man / Stage Manager"
+                  value={newPoc}
+                  onChange={(e) => setNewPoc(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label className="block text-stone-400 mb-1">Duration</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 45 mins"
+                  value={newDuration}
+                  onChange={(e) => setNewDuration(e.target.value)}
+                  className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label className="block text-stone-400 mb-1">Category</label>
+                <select
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value as ItineraryItem["category"])}
+                  className="w-full px-3 py-1.5 rounded-xl bg-stone-900 border border-white/15 text-white focus:outline-none focus:border-amber-400"
+                >
+                  {(Object.keys(CATEGORY_STYLES) as ItineraryItem["category"][]).map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">Details & Instructions</label>
+              <input
+                type="text"
+                placeholder="Operational cues, mic readiness, catering coordination..."
+                value={newDesc}
+                onChange={(e) => setNewDesc(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-white text-xs focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAddForm(false)}
+                className="px-3 py-1.5 text-xs text-stone-400 hover:text-white rounded-xl border border-white/10"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 text-xs font-bold bg-amber-500 text-stone-950 rounded-xl hover:bg-amber-400 transition-colors"
+              >
+                Add to Itinerary
+              </button>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
       {/* Category Legend Filter Chips */}
       <div className="flex flex-wrap gap-1.5 mb-6" aria-label="Itinerary category legend">
-        {(Object.keys(CATEGORY_STYLES) as ItineraryItem["category"][]).map((cat) => (
-          <span
-            key={cat}
-            className={`text-[11px] font-medium px-2.5 py-1 rounded-full border ${CATEGORY_STYLES[cat].badge} flex items-center gap-1`}
-          >
-            <span>{CATEGORY_ICONS[cat]}</span>
-            <span>{cat}</span>
-          </span>
-        ))}
+        <button
+          onClick={() => setCategoryFilter("All")}
+          className={`text-[11px] font-semibold px-3 py-1 rounded-full border transition-all cursor-pointer ${
+            categoryFilter === "All"
+              ? "bg-amber-500/20 text-amber-200 border-amber-500/40"
+              : "bg-white/5 text-stone-400 border-white/10 hover:text-white"
+          }`}
+        >
+          All ({items.length})
+        </button>
+        {(Object.keys(CATEGORY_STYLES) as ItineraryItem["category"][]).map((cat) => {
+          const isSelected = categoryFilter === cat;
+          return (
+            <button
+              key={cat}
+              onClick={() => setCategoryFilter(isSelected ? "All" : cat)}
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all cursor-pointer flex items-center gap-1 ${
+                isSelected ? "ring-2 ring-white/50 " + CATEGORY_STYLES[cat].badge : CATEGORY_STYLES[cat].badge
+              }`}
+            >
+              <span>{CATEGORY_ICONS[cat]}</span>
+              <span>{cat}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Timeline Stream */}
@@ -261,16 +499,16 @@ export default function ItineraryTimeline({
           aria-hidden="true"
         />
 
-        {itinerary.map((item, index) => {
+        {displayItems.map((item, index) => {
           const styles = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.Program;
           const relativeTime = getRelativeTime(item.time, firstTime);
 
           return (
             <motion.li
-              key={index}
+              key={`${item.time}-${item.title}-${index}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.03, duration: 0.25 }}
+              transition={{ delay: index * 0.02, duration: 0.2 }}
               className="relative group"
             >
               {/* Dynamic Glow Pip */}

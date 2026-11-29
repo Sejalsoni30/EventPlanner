@@ -134,7 +134,7 @@ const EVENT_ACCENTS: Record<EventType, ThemeAccent> = {
   },
 };
 
-// Preset demo templates for 1-click testing
+// Preset demo templates for 1-click testing covering all 6 event types
 const DEMO_TEMPLATES: { label: string; icon: string; data: EventFormData }[] = [
   {
     label: "Royal Wedding",
@@ -182,6 +182,54 @@ const DEMO_TEMPLATES: { label: string; icon: string; data: EventFormData }[] = [
       eventDate: "2027-08-14",
       venue: "Skyline Rooftop Lounge, Mumbai",
       additionalNotes: "Custom LED cocktail bar, 90s synthwave DJ set, midnight cake reveal.",
+    },
+  },
+  {
+    label: "Corporate Gala",
+    icon: "🏆",
+    data: {
+      eventName: "Horizon Global Annual Leadership Gala 2027",
+      eventType: "Corporate Gala",
+      guestCount: 250,
+      budget: 1800000,
+      currency: "INR",
+      theme: "Black Tie Formal",
+      customTheme: "",
+      eventDate: "2027-10-15",
+      venue: "The Taj Palace, New Delhi",
+      additionalNotes: "Executive awards ceremony, sommelier wine pairing, live jazz quartet.",
+    },
+  },
+  {
+    label: "College Fest",
+    icon: "🎓",
+    data: {
+      eventName: "Pulse 2027 Campus Cultural & Tech Extravaganza",
+      eventType: "College Fest",
+      guestCount: 1200,
+      budget: 1200000,
+      currency: "INR",
+      theme: "Custom",
+      customTheme: "Electro Fusion",
+      eventDate: "2027-10-28",
+      venue: "IIT Bombay Grounds, Mumbai",
+      additionalNotes: "Battle of bands, hackathon showcase, food trucks, celebrity headline DJ.",
+    },
+  },
+  {
+    label: "Silver Anniversary",
+    icon: "🥂",
+    data: {
+      eventName: "Kabir & Sunita's 25th Silver Jubilee Soirée",
+      eventType: "Anniversary",
+      guestCount: 120,
+      budget: 850000,
+      currency: "INR",
+      theme: "Garden Party",
+      customTheme: "",
+      eventDate: "2027-12-10",
+      venue: "The Oberoi Grand Lawns, Bengaluru",
+      additionalNotes: "Vow renewal ceremony, memory montage screening, candlelit garden buffet.",
     },
   },
 ];
@@ -398,6 +446,24 @@ export default function EventSetupWizard({
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Quick Launch Pill when Demo Template Loaded */}
+          {form.eventName && visitedSteps.has(3) && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="mt-3 flex justify-center"
+            >
+              <button
+                type="button"
+                onClick={handleSubmit}
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 text-xs font-bold shadow-lg shadow-amber-600/25 transition-all cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Quick Launch Plan in &lt;10s ({form.eventName.slice(0, 24)}...) →</span>
+              </button>
+            </motion.div>
+          )}
         </div>
 
         {/* Enhanced 3-Step Wizard Progress Indicator */}

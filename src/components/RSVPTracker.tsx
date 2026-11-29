@@ -45,6 +45,12 @@ export default function RSVPTracker({ guestCount }: { guestCount: number }) {
   const [filter, setFilter] = useState<"All" | "Confirmed" | "Declined" | "Pending">("All");
   const [showAddForm, setShowAddForm] = useState(false);
   const [newG, setNewG] = useState<Guest>(newGuest);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const stats = {
     total: guests.length,
@@ -58,17 +64,23 @@ export default function RSVPTracker({ guestCount }: { guestCount: number }) {
 
   const updateGuest = useCallback((id: string, patch: Partial<Guest>) => {
     setGuests((prev) => prev.map((g) => (g.id === id ? { ...g, ...patch } : g)));
+    if (patch.status) {
+      showToast(`Updated RSVP status to ${patch.status}`);
+    }
   }, []);
 
   const deleteGuest = useCallback((id: string) => {
     setGuests((prev) => prev.filter((g) => g.id !== id));
+    showToast("🗑️ Guest removed");
   }, []);
 
   const addGuest = () => {
     if (!newG.name.trim()) return;
+    const addedName = newG.name;
     setGuests((prev) => [...prev, { ...newG, id: crypto.randomUUID() }]);
     setNewG(newGuest());
     setShowAddForm(false);
+    showToast(`✅ Added attendee "${addedName}"`);
   };
 
   const responseRate = stats.total > 0 ? Math.round(((stats.confirmed + stats.declined) / stats.total) * 100) : 0;
@@ -95,6 +107,20 @@ export default function RSVPTracker({ guestCount }: { guestCount: number }) {
           Add Guest
         </button>
       </div>
+
+      {/* Action Toast Feedback */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="mb-4 p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-semibold text-center"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Stats Bar */}
       <div className="grid grid-cols-3 gap-3 mb-6">

@@ -74,30 +74,41 @@ export default function MultiDayPlanner({ startDate }: { startDate: string }) {
     buildDefaultDay(addDays(startDate, 2), 2),
   ]);
   const [expandedDay, setExpandedDay] = useState<string | null>(days[0]?.id);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const addDay = () => {
     const lastDate = days[days.length - 1]?.date || startDate;
     const next = addDays(lastDate, 1);
     setDays((prev) => [...prev, buildDefaultDay(next, prev.length)]);
+    showToast(`📅 Added Day ${days.length + 1} to schedule`);
   };
 
   const removeDay = (id: string) => {
     if (days.length <= 1) return;
     setDays((prev) => prev.filter((d) => d.id !== id));
+    showToast("🗑️ Removed day from planner");
   };
 
   const addItem = (dayId: string) => {
+    const day = days.find((d) => d.id === dayId);
     setDays((prev) => prev.map((d) =>
       d.id === dayId
-        ? { ...d, items: [...d.items, { id: crypto.randomUUID(), time: "12:00", title: "New Activity", description: "Click to edit", category: "Program" }] }
+        ? { ...d, items: [...d.items, { id: crypto.randomUUID(), time: "16:00", title: "Celebration Activity", description: "Scheduled multi-day milestone", category: "Program" }] }
         : d
     ));
+    showToast(`✅ Added activity to ${day?.label || "day"}`);
   };
 
   const removeItem = (dayId: string, itemId: string) => {
     setDays((prev) => prev.map((d) =>
       d.id === dayId ? { ...d, items: d.items.filter((i) => i.id !== itemId) } : d
     ));
+    showToast("🗑️ Activity removed");
   };
 
 
@@ -123,6 +134,20 @@ export default function MultiDayPlanner({ startDate }: { startDate: string }) {
           Add Day
         </button>
       </div>
+
+      {/* Action Toast Feedback */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="mb-4 p-2.5 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-200 text-xs font-semibold text-center"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Day progress dots */}
       <div className="flex items-center gap-2 mb-5 flex-wrap">

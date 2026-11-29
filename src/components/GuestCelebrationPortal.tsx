@@ -334,16 +334,17 @@ export const GuestCelebrationPortal: React.FC<GuestPortalProps> = ({
                   >
                     <div>
                       <label className="block text-xs font-semibold text-stone-300 mb-1.5">
-                        Party Size (Number of Guests)
+                        Party Size (Including You & +1s)
                       </label>
                       <select
                         value={rsvp.partySize}
                         onChange={(e) => setRsvp({ ...rsvp, partySize: Number(e.target.value) })}
                         className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
+                        aria-label="Party size"
                       >
                         {[1, 2, 3, 4, 5].map((n) => (
                           <option key={n} value={n} className="bg-stone-900 text-white">
-                            {n} {n === 1 ? "Person" : "Persons"}
+                            {n === 1 ? "Just Me (1 Person)" : `Me + ${n - 1} (${n} Guests total)`}
                           </option>
                         ))}
                       </select>
@@ -357,9 +358,11 @@ export const GuestCelebrationPortal: React.FC<GuestPortalProps> = ({
                         value={rsvp.dietary}
                         onChange={(e) => setRsvp({ ...rsvp, dietary: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400"
+                        aria-label="Dietary preference"
                       >
                         <option value="None" className="bg-stone-900 text-white">No Dietary Restrictions</option>
                         <option value="Vegetarian" className="bg-stone-900 text-white">Vegetarian</option>
+                        <option value="Jain (No Onion/Garlic)" className="bg-stone-900 text-white">Jain (No Onion/Garlic)</option>
                         <option value="Vegan" className="bg-stone-900 text-white">Vegan</option>
                         <option value="Halal" className="bg-stone-900 text-white">Halal</option>
                         <option value="Kosher" className="bg-stone-900 text-white">Kosher</option>

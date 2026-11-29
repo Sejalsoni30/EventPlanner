@@ -6,6 +6,7 @@ import { TrendingUp, PieChart, Sparkles } from "lucide-react";
 
 interface Props {
   distribution: BudgetDistribution;
+  guestCount?: number;
 }
 
 const TIER_COLORS = [
@@ -41,9 +42,12 @@ const TIER_COLORS = [
   },
 ];
 
-export default function BudgetBreakdown({ distribution }: Props) {
+export default function BudgetBreakdown({ distribution, guestCount }: Props) {
   const { tiers, totalBudget, currency } = distribution;
   const [hoveredTierIndex, setHoveredTierIndex] = useState<number | null>(null);
+
+  const effectiveGuests = guestCount && guestCount > 0 ? guestCount : 100;
+  const perHeadTotal = Math.round(totalBudget / effectiveGuests);
 
   // SVG Donut Calculations
   const radius = 54;
@@ -73,7 +77,7 @@ export default function BudgetBreakdown({ distribution }: Props) {
       className="human-card rounded-3xl p-6 backdrop-blur-xl border border-amber-500/20 shadow-2xl transition-all"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-white/10 gap-3">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-amber-500/15 border border-amber-500/30 rounded-2xl shadow-lg shadow-amber-500/10">
             <TrendingUp className="w-5 h-5 text-amber-400" aria-hidden="true" />
@@ -89,6 +93,13 @@ export default function BudgetBreakdown({ distribution }: Props) {
               Total Budget: <span className="text-white font-bold text-sm">{formatCurrency(totalBudget, currency)}</span>
             </p>
           </div>
+        </div>
+
+        {/* Per-Head Analytics Tag */}
+        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 self-start sm:self-auto">
+          <span className="text-[10px] text-amber-300 font-bold uppercase tracking-wider">Per Head:</span>
+          <span className="text-sm font-bold text-white font-mono">{formatCurrency(perHeadTotal, currency)}</span>
+          <span className="text-[10px] text-stone-400">({effectiveGuests} guests)</span>
         </div>
       </div>
 
@@ -207,9 +218,14 @@ export default function BudgetBreakdown({ distribution }: Props) {
                   <div className="text-sm sm:text-base font-bold text-white font-mono">
                     {formatCurrency(tier.amount, currency)}
                   </div>
-                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${colors.badge}`}>
-                    {tier.percentage}%
-                  </span>
+                  <div className="flex items-center justify-end gap-1.5 mt-0.5">
+                    <span className="text-[10px] text-stone-400 font-mono">
+                      {formatCurrency(Math.round(tier.amount / effectiveGuests), currency)}/head
+                    </span>
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${colors.badge}`}>
+                      {tier.percentage}%
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -246,6 +262,17 @@ export default function BudgetBreakdown({ distribution }: Props) {
             </motion.article>
           );
         })}
+      </div>
+
+      {/* Optimization & Financial Strategy Callout */}
+      <div className="mt-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-xs text-stone-300">
+        <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <div>
+          <span className="font-bold text-amber-300 block mb-0.5">5-Tier Dynamic Financial Optimization:</span>
+          <span className="leading-relaxed">
+            Venue & Catering comprise 70% of total outlay. The 5% Emergency Reserve ({formatCurrency(Math.round(totalBudget * 0.05), currency)}) remains liquid to absorb last-minute headcount variations and unexpected venue overtime without financial strain.
+          </span>
+        </div>
       </div>
 
       {/* Summary Stacked Progress Bar */}

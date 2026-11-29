@@ -5,7 +5,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import {
   Sparkles, ArrowRight, Star, Zap, Shield, Users, Calendar,
   Palette, BarChart3, MapPin, MessageSquare, Gift,
-  ChevronDown, Play, Check, ArrowUp,
+  ChevronDown, Play, Check, ArrowUp, CheckCircle2, Crown, XCircle,
 } from "lucide-react";
 
 import confetti from "canvas-confetti";
@@ -268,10 +268,10 @@ export default function LandingPage({ onGetStarted }: Props) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25 }}
-          className="text-lg sm:text-xl text-stone-400 max-w-2xl mx-auto leading-relaxed mb-10 font-sans"
+          className="text-lg sm:text-xl text-stone-300 max-w-3xl mx-auto leading-relaxed mb-8 font-sans"
         >
-          The world's most elegant AI event planner. From royal weddings to tech summits —
-          craft unforgettable celebrations with AI-powered budgets, itineraries, guest management and more.
+          No more messy spreadsheets, chaotic vendor threads, or last-minute panic.
+          CelebrateAI orchestrates your budgets, hourly itineraries, guest RSVPs, seating charts, and vendor communication into an effortless, adaptive command center—in under 60 seconds.
         </motion.p>
 
         {/* CTA Buttons */}
@@ -279,7 +279,7 @@ export default function LandingPage({ onGetStarted }: Props) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="flex flex-col sm:flex-row items-center gap-4 mb-16"
+          className="flex flex-col sm:flex-row items-center gap-4 mb-10"
         >
           <motion.button
             whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(212,175,55,0.4)" }}
@@ -317,10 +317,10 @@ export default function LandingPage({ onGetStarted }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7, duration: 0.8 }}
-          className="flex flex-wrap items-center justify-center gap-6 text-xs text-stone-500"
+          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-stone-400 max-w-4xl mx-auto"
         >
-          {["✅ No credit card required", "✅ Setup in 60 seconds", "✅ Works without API key", "✅ 81/81 tests passing"].map((badge) => (
-            <span key={badge} className="font-medium">{badge}</span>
+          {["✅ No credit card required", "✅ Setup in 60 seconds", "✅ Works without API key", "✅ ₹ INR & $ USD Support", "✅ Last-Minute Adaptability", "✅ 81/81 tests passing"].map((badge) => (
+            <span key={badge} className="font-medium px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-stone-300 backdrop-blur-sm">{badge}</span>
           ))}
         </motion.div>
 
@@ -456,6 +456,126 @@ export default function LandingPage({ onGetStarted }: Props) {
                 <p className="text-xs text-stone-400 uppercase tracking-widest font-semibold">{stat.label}</p>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── VALUE PROPOSITION: SOLVING MESSY EVENT PLANNING ─────────────── */}
+      <section className="py-20 px-4 relative border-t border-b border-white/5" aria-label="First 60 seconds value proposition">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-500/10 border border-amber-500/25 rounded-full text-xs font-bold text-amber-400 uppercase tracking-widest mb-4">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              First 60 Seconds Clarity
+            </span>
+            <h2 className="text-4xl sm:text-5xl font-editorial font-bold text-white mb-4">
+              Event Planning is Broken. We Rebuilt It.
+            </h2>
+            <p className="text-stone-300 max-w-2xl mx-auto text-base sm:text-lg font-sans">
+              Traditional spreadsheets crumble when headcounts shift and schedules slip. CelebrateAI delivers an adaptive, zero-friction operating system for hosts and attendees alike.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+            {/* The Chaotic Old Way */}
+            <div className="rounded-3xl p-6 sm:p-8 bg-rose-950/15 border border-rose-500/25 backdrop-blur-md">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                  <XCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">The Frustrating Old Way</h3>
+                  <p className="text-xs text-rose-300/80">Static files, broken formulas, and panic on event day</p>
+                </div>
+              </div>
+              <ul className="space-y-4 text-xs sm:text-sm text-stone-300">
+                <li className="flex items-start gap-3">
+                  <span className="text-rose-400 font-bold shrink-0 mt-0.5">✕</span>
+                  <span><strong>Fragile Budgets:</strong> Spreadsheets that break whenever guest numbers or vendor fees fluctuate last-minute.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-rose-400 font-bold shrink-0 mt-0.5">✕</span>
+                  <span><strong>Schedule Domino Effect:</strong> One delayed speech throws off the entire night with no way to dynamically reschedule.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-rose-400 font-bold shrink-0 mt-0.5">✕</span>
+                  <span><strong>Fragmented Communications:</strong> Chasing guest dietary needs across WhatsApp, email chains, and sticky notes.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-rose-400 font-bold shrink-0 mt-0.5">✕</span>
+                  <span><strong>Confusing Guest Experience:</strong> Guests sent internal organizer spreadsheets or confusing links without clear direction.</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* The CelebrateAI Way */}
+            <div className="rounded-3xl p-6 sm:p-8 bg-amber-500/10 border border-amber-500/35 backdrop-blur-md relative overflow-hidden shadow-2xl shadow-amber-500/5">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="flex items-center gap-3 mb-6 relative z-10">
+                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">The CelebrateAI Experience</h3>
+                  <p className="text-xs text-amber-300">Effortless, adaptive & instant in under 60 seconds</p>
+                </div>
+              </div>
+              <ul className="space-y-4 text-xs sm:text-sm text-stone-200 relative z-10">
+                <li className="flex items-start gap-3">
+                  <span className="text-emerald-400 font-bold shrink-0 mt-0.5">✓</span>
+                  <span><strong>Adaptive 5-Tier Financials:</strong> Deterministic allocation with real-time per-head cost analytics in ₹ INR and $ USD.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-emerald-400 font-bold shrink-0 mt-0.5">✓</span>
+                  <span><strong>Flexible Hourly Timeline:</strong> Role assignments, point-of-contact tags, and instant time-shift adjustments.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-emerald-400 font-bold shrink-0 mt-0.5">✓</span>
+                  <span><strong>Dual-Mode Separation:</strong> Master logistics for organizers; simple luxury invitations, RSVPs & table finder for guests.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-emerald-400 font-bold shrink-0 mt-0.5">✓</span>
+                  <span><strong>Zero Friction:</strong> No credit card, no API key required, with pre-populated realistic sample events ready to explore.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Dual Experience Showcase Banner */}
+          <div className="rounded-3xl p-6 sm:p-8 border border-white/10 bg-white/5 backdrop-blur-md grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div className="space-y-3">
+              <span className="text-[11px] font-bold tracking-widest text-amber-400 uppercase bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+                <Crown className="w-3.5 h-3.5" />
+                Two Tailored Experiences
+              </span>
+              <h3 className="text-2xl font-editorial font-bold text-white">
+                Organizer Mode vs Guest Mode
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-sans">
+                Keep internal budget numbers, vendor scripts, and seating charts confidential in <strong>Organizer Mode</strong>, while attendees enjoy a bespoke <strong>Guest Mode</strong> featuring digital passes, easy RSVP, dietary selection, and curated gift registries.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 p-4 rounded-2xl bg-black/40 border border-amber-500/30">
+                <div className="flex items-center gap-2 text-amber-300 text-xs font-bold mb-2">
+                  <Crown className="w-4 h-4" />
+                  <span>Organizer Master Mode</span>
+                </div>
+                <p className="text-[11px] text-stone-400">Budget analytics, Kanban checklist, seating deficit alerts & multi-day scheduling.</p>
+              </div>
+              <div className="flex-1 p-4 rounded-2xl bg-black/40 border border-purple-500/30">
+                <div className="flex items-center gap-2 text-purple-300 text-xs font-bold mb-2">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Guest Celebration Mode</span>
+                </div>
+                <p className="text-[11px] text-stone-400">Event countdown, directions, digital invitation card, instant RSVP & table finder.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

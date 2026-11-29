@@ -35,26 +35,42 @@ export default function GiftRegistry({ currency }: { currency: Currency }) {
   const [showForm, setShowForm] = useState(false);
   const [filterClaimed, setFilterClaimed] = useState<"all" | "available" | "claimed">("all");
   const [newItem, setNewItem] = useState<Partial<GiftItem>>({ priority: "Nice to Have", category: "Other" });
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  };
 
   const totalValue = items.reduce((s, i) => s + i.price, 0);
   const claimedValue = items.filter((i) => i.claimed).reduce((s, i) => s + i.price, 0);
   const progress = totalValue > 0 ? Math.round((claimedValue / totalValue) * 100) : 0;
 
   const toggleClaim = useCallback((id: string) => {
-    setItems((prev) => prev.map((item) =>
-      item.id === id ? { ...item, claimed: !item.claimed, claimedBy: !item.claimed ? "Guest" : "" } : item
-    ));
+    setItems((prev) => prev.map((item) => {
+      if (item.id === id) {
+        const nextClaimed = !item.claimed;
+        showToast(nextClaimed ? `Marked "${item.name}" as claimed` : `Marked "${item.name}" as available`);
+        return { ...item, claimed: nextClaimed, claimedBy: nextClaimed ? "Guest" : "" };
+      }
+      return item;
+    }));
   }, []);
 
   const removeItem = useCallback((id: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
+    setItems((prev) => {
+      const target = prev.find((i) => i.id === id);
+      if (target) showToast(`Removed "${target.name}" from registry`);
+      return prev.filter((i) => i.id !== id);
+    });
   }, []);
 
   const addItem = () => {
     if (!newItem.name?.trim()) return;
+    const name = newItem.name.trim();
     setItems((prev) => [...prev, {
       id: crypto.randomUUID(),
-      name: newItem.name!,
+      name,
       price: newItem.price || 0,
       category: newItem.category || "Other",
       link: newItem.link || "",
@@ -62,6 +78,7 @@ export default function GiftRegistry({ currency }: { currency: Currency }) {
       claimedBy: "",
       priority: newItem.priority as GiftItem["priority"] || "Nice to Have",
     }]);
+    showToast(`Added "${name}" to registry`);
     setNewItem({ priority: "Nice to Have", category: "Other" });
     setShowForm(false);
   };
@@ -92,6 +109,21 @@ export default function GiftRegistry({ currency }: { currency: Currency }) {
           Add Gift
         </button>
       </div>
+
+      {/* Action Toast Feedback */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="mb-4 px-3.5 py-2 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-semibold flex items-center gap-2"
+          >
+            <span>✓</span>
+            <span>{toast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Progress */}
       <div className="mb-5 p-4 bg-white/5 border border-white/8 rounded-2xl">

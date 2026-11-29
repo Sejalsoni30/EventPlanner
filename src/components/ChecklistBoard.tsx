@@ -70,6 +70,9 @@ export default function ChecklistBoard({ milestones, onUpdate }: Props) {
   const [filterPriority, setFilterPriority] = useState<MilestonePriority | "All">("All");
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [hasFiredConfetti, setHasFiredConfetti] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newPriority, setNewPriority] = useState<MilestonePriority>("High");
+  const [toast, setToast] = useState<string | null>(null);
 
   const filtered = filterGuestMilestones(milestones, { priority: filterPriority });
   const grouped = groupMilestonesByStatus(filtered);
@@ -77,6 +80,23 @@ export default function ChecklistBoard({ milestones, onUpdate }: Props) {
   const completedCount = milestones.filter((m) => m.status === "Completed").length;
   const progress = milestones.length > 0 ? Math.round((completedCount / milestones.length) * 100) : 0;
   const isAllCompleted = milestones.length > 0 && completedCount === milestones.length;
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+    const newTask: GuestMilestone = {
+      id: crypto.randomUUID(),
+      title: newTitle.trim(),
+      description: "Custom operational milestone.",
+      priority: newPriority,
+      status: "To Do",
+      category: "Operations",
+    };
+    onUpdate([...milestones, newTask]);
+    setNewTitle("");
+    setToast(`✅ Added "${newTask.title}" to To Do column`);
+    setTimeout(() => setToast(null), 3000);
+  };
 
   useEffect(() => {
     if (isAllCompleted && !hasFiredConfetti) {
@@ -223,6 +243,47 @@ export default function ChecklistBoard({ milestones, onUpdate }: Props) {
           />
         </div>
       </div>
+
+      {/* Action Toast Feedback */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="mb-4 p-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-semibold text-center"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Quick Add Milestone Form */}
+      <form onSubmit={handleAddTask} className="mb-5 flex flex-wrap sm:flex-nowrap gap-2 items-center">
+        <input
+          type="text"
+          placeholder="Add urgent milestone (e.g. Confirm audio technician backup)..."
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          className="flex-1 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-stone-500 text-xs focus:outline-none focus:border-amber-400"
+        />
+        <select
+          value={newPriority}
+          onChange={(e) => setNewPriority(e.target.value as MilestonePriority)}
+          className="px-3 py-2 rounded-xl bg-stone-900 border border-white/10 text-xs text-stone-200 focus:outline-none focus:border-amber-400 cursor-pointer"
+          aria-label="New milestone priority"
+        >
+          <option value="Critical">🔴 Critical</option>
+          <option value="High">🟠 High</option>
+          <option value="Normal">🔵 Normal</option>
+        </select>
+        <button
+          type="submit"
+          className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shrink-0 cursor-pointer transition-all shadow-md shadow-purple-600/25"
+        >
+          + Add Milestone
+        </button>
+      </form>
 
       {/* Kanban Board Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

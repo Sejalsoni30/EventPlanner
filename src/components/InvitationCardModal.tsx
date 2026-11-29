@@ -172,7 +172,13 @@ export default function InvitationCardModal({ plan, isOpen, onClose }: Props) {
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
   const [isExportingImage, setIsExportingImage] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const showFeedback = (msg: string) => {
+    setActionFeedback(msg);
+    setTimeout(() => setActionFeedback(null), 3000);
+  };
 
   const { formData } = plan;
   const formalDate = formatFormalDate(formData.eventDate);
@@ -223,6 +229,7 @@ export default function InvitationCardModal({ plan, isOpen, onClose }: Props) {
     try {
       await navigator.clipboard.writeText(digitalInviteText);
       setCopiedText(true);
+      showFeedback("Digital invitation copied to clipboard!");
       setTimeout(() => setCopiedText(false), 2200);
     } catch {
       // Fallback
@@ -245,6 +252,7 @@ export default function InvitationCardModal({ plan, isOpen, onClose }: Props) {
       const cleanName = headline.replace(/[^a-zA-Z0-9]/g, "_").slice(0, 30);
       a.download = `${cleanName}_Invitation_Card.png`;
       a.click();
+      showFeedback("High-Resolution PNG downloaded successfully!");
     } catch (err) {
       console.error("Failed to export invitation image:", err);
     } finally {
@@ -253,6 +261,7 @@ export default function InvitationCardModal({ plan, isOpen, onClose }: Props) {
   };
 
   const handlePrint = () => {
+    showFeedback("Opening print / PDF export dialog...");
     window.print();
   };
 
@@ -291,6 +300,21 @@ export default function InvitationCardModal({ plan, isOpen, onClose }: Props) {
               Curated luxury stationery designs inspired by Say I Do, Minted, and WedMeGood. Export in crystal-clear high-res PNG or print ready PDF.
             </p>
           </div>
+
+          {/* Action Feedback Banner */}
+          <AnimatePresence>
+            {actionFeedback && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="mb-3 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center justify-center gap-2 text-center"
+              >
+                <span>✓</span>
+                <span>{actionFeedback}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* ═══════════════════════════════════════════════════════════════
               TEMPLATE STYLE SELECTOR TABS

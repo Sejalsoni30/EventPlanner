@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Armchair, Plus, Trash2, Edit3, Check, X, RotateCcw } from "lucide-react";
+import { Armchair, Plus, Trash2, Edit3, Check, X, RotateCcw, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 interface Seat {
   id: string;
@@ -149,15 +149,25 @@ export default function SeatingBuilder({ totalGuests }: { totalGuests: number })
   const [newShape, setNewShape] = useState<"round" | "rectangle">("round");
   const [newCap, setNewCap] = useState(8);
 
+  const [toast, setToast] = useState<string | null>(null);
+
   const totalSeats = tables.reduce((s, t) => s + t.capacity, 0);
   const filledSeats = tables.reduce((s, t) => s + t.seats.filter((seat) => seat.guestName.trim()).length, 0);
 
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const addTable = () => {
+    const tableNum = tables.length + 1;
     setTables((prev) => [...prev, createTable(prev.length, newCap, newShape)]);
+    showToast(`✅ Added Table ${tableNum} (${newCap} ${newShape} seats)`);
   };
 
   const deleteTable = useCallback((id: string) => {
     setTables((prev) => prev.filter((t) => t.id !== id));
+    showToast("🗑️ Table removed");
   }, []);
 
   const updateSeat = useCallback((tableId: string, seatId: string, name: string) => {
@@ -166,15 +176,23 @@ export default function SeatingBuilder({ totalGuests }: { totalGuests: number })
         ? { ...t, seats: t.seats.map((s) => s.id === seatId ? { ...s, guestName: name } : s) }
         : t
     ));
+    if (name.trim()) {
+      showToast(`👤 Assigned seat to ${name}`);
+    }
   }, []);
 
   const renameTable = useCallback((tableId: string, name: string) => {
     setTables((prev) => prev.map((t) => t.id === tableId ? { ...t, name } : t));
+    showToast(`✏️ Renamed table to "${name}"`);
   }, []);
 
   const clearAll = () => {
     setTables((prev) => prev.map((t) => ({ ...t, seats: t.seats.map((s) => ({ ...s, guestName: "" })) })));
+    showToast("🔄 Cleared all seat assignments");
   };
+
+  const capacityDeficit = totalGuests > totalSeats ? totalGuests - totalSeats : 0;
+  const capacitySurplus = totalSeats >= totalGuests ? totalSeats - totalGuests : 0;
 
   return (
     <section aria-label="Seating Arrangement Builder" className="human-card rounded-3xl p-6 sm:p-8 border border-amber-500/15">
@@ -198,6 +216,41 @@ export default function SeatingBuilder({ totalGuests }: { totalGuests: number })
           Clear All
         </button>
       </div>
+
+      {/* Action Toast Feedback */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="mb-4 p-2.5 rounded-xl bg-indigo-500/20 border border-indigo-500/35 text-indigo-200 text-xs font-semibold text-center"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Dynamic Seating Capacity Alert Banner */}
+      {capacityDeficit > 0 ? (
+        <div className="mb-5 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-rose-300 font-semibold">
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>Capacity Deficit: {totalSeats} seats configured for {totalGuests} guests ({capacityDeficit} more seats required). Add tables below.</span>
+          </div>
+          <button
+            onClick={addTable}
+            className="px-3 py-1 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40 font-bold shrink-0 cursor-pointer self-start sm:self-auto transition-all"
+          >
+            + Add Table
+          </button>
+        </div>
+      ) : (
+        <div className="mb-5 p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-2.5 text-xs text-emerald-300 font-semibold">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>Seating Capacity Balanced: All {totalGuests} attendees accommodated ({totalSeats} total capacity with {capacitySurplus} buffer seats).</span>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-5">
