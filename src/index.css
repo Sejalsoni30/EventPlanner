@@ -262,6 +262,239 @@ html.light input[type="date"]::-webkit-calendar-picker-indicator {
   filter: sepia(0.5) saturate(2) hue-rotate(5deg);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   LANDING PAGE THEMED COMPONENTS
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Default / Dark Mode Surfaces */
+.brand-wordmark {
+  transition: color 0.3s ease;
+}
+
+.landing-nav-link {
+  transition: color 0.25s ease;
+}
+
+.stat-card {
+  background: rgba(22, 24, 30, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+.feature-card {
+  background: rgba(18, 20, 26, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+.event-category-card {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.04) 0%, rgba(18, 20, 26, 0.85) 80%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+.testimonial-card {
+  background: rgba(22, 24, 30, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.testimonial-quote {
+  color: #d6d3d1; /* stone-300 */
+}
+.testimonial-name {
+  color: #ffffff;
+}
+.testimonial-role {
+  color: #78716c; /* stone-500 */
+}
+.testimonial-avatar {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(180, 83, 9, 0.25) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d; /* amber-300 */
+}
+
+/* ─── Light Mode Overrides for Landing Page ─── */
+html.light .brand-wordmark,
+[data-theme="light"] .brand-wordmark {
+  background: none !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+html.light .landing-nav-link,
+[data-theme="light"] .landing-nav-link {
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+html.light .landing-nav-link:hover,
+[data-theme="light"] .landing-nav-link:hover {
+  color: #b45309 !important;
+}
+
+html.light .testimonial-card,
+[data-theme="light"] .testimonial-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+}
+html.light .testimonial-card:hover,
+[data-theme="light"] .testimonial-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.1), 0 10px 15px -5px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light .testimonial-quote,
+[data-theme="light"] .testimonial-quote {
+  color: #1e293b !important;
+  font-weight: 500 !important;
+}
+
+html.light .testimonial-name,
+[data-theme="light"] .testimonial-name {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+html.light .testimonial-role,
+[data-theme="light"] .testimonial-role {
+  color: #475569 !important;
+  font-weight: 500 !important;
+}
+
+html.light .testimonial-avatar,
+[data-theme="light"] .testimonial-avatar {
+  background: #fef3c7 !important;
+  border: 1px solid #fcd34d !important;
+  color: #92400e !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.15) !important;
+}
+
+html.light .stat-card,
+[data-theme="light"] .stat-card {
+  background: #ffffff !important;
+  border-color: rgba(212, 175, 55, 0.25) !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+}
+html.light .stat-card p.text-amber-300,
+[data-theme="light"] .stat-card p.text-amber-300 {
+  color: #b45309 !important;
+}
+html.light .stat-card p.text-stone-400,
+[data-theme="light"] .stat-card p.text-stone-400 {
+  color: #475569 !important;
+}
+
+html.light .feature-card,
+[data-theme="light"] .feature-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+}
+html.light .feature-card:hover,
+[data-theme="light"] .feature-card:hover {
+  box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.1), 0 10px 15px -5px rgba(15, 23, 42, 0.05) !important;
+}
+html.light .feature-card h3,
+[data-theme="light"] .feature-card h3 {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+html.light .feature-card p,
+[data-theme="light"] .feature-card p {
+  color: #475569 !important;
+}
+
+html.light .event-category-card,
+[data-theme="light"] .event-category-card {
+  background: #ffffff !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+}
+html.light .event-category-card:hover,
+[data-theme="light"] .event-category-card:hover {
+  box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.1), 0 10px 15px -5px rgba(15, 23, 42, 0.05) !important;
+}
+html.light .event-category-card h3,
+[data-theme="light"] .event-category-card h3 {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+html.light .event-category-card p,
+[data-theme="light"] .event-category-card p {
+  color: #475569 !important;
+}
+
+/* Problem & Solution Cards in Light Mode */
+html.light .bg-rose-950\/15,
+[data-theme="light"] .bg-rose-950\/15 {
+  background-color: #fff1f2 !important;
+  border-color: rgba(244, 63, 94, 0.25) !important;
+  box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.06) !important;
+}
+html.light .bg-rose-950\/15 h3,
+[data-theme="light"] .bg-rose-950\/15 h3 {
+  color: #9f1239 !important;
+}
+html.light .bg-rose-950\/15 p,
+[data-theme="light"] .bg-rose-950\/15 p,
+html.light .bg-rose-950\/15 span,
+[data-theme="light"] .bg-rose-950\/15 span,
+html.light .bg-rose-950\/15 strong,
+[data-theme="light"] .bg-rose-950\/15 strong {
+  color: #4c0519 !important;
+}
+
+html.light .bg-amber-500\/10,
+[data-theme="light"] .bg-amber-500\/10 {
+  background-color: #fffbeb !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.06) !important;
+}
+html.light .bg-amber-500\/10 h3,
+[data-theme="light"] .bg-amber-500\/10 h3 {
+  color: #92400e !important;
+}
+html.light .bg-amber-500\/10 p,
+[data-theme="light"] .bg-amber-500\/10 p,
+html.light .bg-amber-500\/10 span,
+[data-theme="light"] .bg-amber-500\/10 span,
+html.light .bg-amber-500\/10 strong,
+[data-theme="light"] .bg-amber-500\/10 strong {
+  color: #451a03 !important;
+}
+
+/* Inner Showcase Cards in Light Mode */
+html.light .bg-black\/40,
+[data-theme="light"] .bg-black\/40 {
+  background-color: #ffffff !important;
+  border-color: rgba(212, 175, 55, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+}
+html.light .bg-black\/40 p,
+[data-theme="light"] .bg-black\/40 p {
+  color: #475569 !important;
+}
+
+/* Floating Back to Top in Light Mode */
+html.light #landing-back-to-top-btn,
+[data-theme="light"] #landing-back-to-top-btn {
+  background-color: #ffffff !important;
+  color: #92400e !important;
+  border-color: rgba(212, 175, 55, 0.4) !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+}
+html.light #landing-back-to-top-btn:hover,
+[data-theme="light"] #landing-back-to-top-btn:hover {
+  background-color: #fef3c7 !important;
+}
+
 /* Print Stylesheet for Pristine Full-Color Invitation Card PDF / Printing */
 @media print {
   @page {

@@ -181,14 +181,14 @@ export default function LandingPage({ onGetStarted }: Props) {
         aria-label="Main navigation">
         <div className="flex items-center gap-2.5">
           <CelebrateLogo size={32} />
-          <span className="font-editorial font-bold text-lg bg-gradient-to-r from-stone-100 via-amber-100 to-amber-300 bg-clip-text text-transparent">
+          <span className="brand-wordmark font-editorial font-bold text-lg bg-gradient-to-r from-stone-100 via-amber-100 to-amber-300 bg-clip-text text-transparent">
             CelebrateAI
           </span>
         </div>
         <div className="hidden md:flex items-center gap-8 text-sm text-stone-400">
-          <a href="#features" className="hover:text-amber-300 transition-colors">Features</a>
-          <a href="#events" className="hover:text-amber-300 transition-colors">Event Types</a>
-          <a href="#testimonials" className="hover:text-amber-300 transition-colors">Reviews</a>
+          <a href="#features" className="landing-nav-link hover:text-amber-300 transition-colors">Features</a>
+          <a href="#events" className="landing-nav-link hover:text-amber-300 transition-colors">Event Types</a>
+          <a href="#testimonials" className="landing-nav-link hover:text-amber-300 transition-colors">Reviews</a>
         </div>
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
@@ -447,8 +447,7 @@ export default function LandingPage({ onGetStarted }: Props) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.6 }}
-                className="text-center p-6 rounded-2xl border border-amber-500/15 bg-white/3"
-                style={{ background: "rgba(22,24,30,0.6)" }}
+                className="stat-card text-center p-6 rounded-2xl border border-amber-500/15 transition-all duration-300"
               >
                 <p className="text-4xl sm:text-5xl font-bold font-cinzel text-amber-300 mb-1">
                   <AnimatedCounter to={stat.value} suffix={stat.suffix} />
@@ -614,8 +613,7 @@ export default function LandingPage({ onGetStarted }: Props) {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08, duration: 0.5 }}
                   whileHover={{ y: -6, scale: 1.02 }}
-                  className={`relative rounded-2xl p-5 border ${feat.border} bg-gradient-to-br ${feat.color} overflow-hidden cursor-default`}
-                  style={{ background: "rgba(18,20,26,0.8)" }}
+                  className={`feature-card relative rounded-2xl p-5 border ${feat.border} bg-gradient-to-br ${feat.color} overflow-hidden cursor-default transition-all duration-300`}
                 >
                   <div
                     className="absolute -top-8 -right-8 w-28 h-28 rounded-full blur-[40px] opacity-30 pointer-events-none"
@@ -666,10 +664,9 @@ export default function LandingPage({ onGetStarted }: Props) {
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleLaunch(et.label as EventType)}
                 aria-label={`Plan a ${et.label} event`}
-                className="relative group flex flex-col items-center justify-between p-6 sm:p-7 rounded-3xl border cursor-pointer transition-all duration-300 overflow-hidden text-center min-h-[260px]"
+                className="event-category-card relative group flex flex-col items-center justify-between p-6 sm:p-7 rounded-3xl border cursor-pointer transition-all duration-300 overflow-hidden text-center min-h-[260px]"
                 style={{
                   borderColor: `${et.color}35`,
-                  background: "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.04) 0%, rgba(18,20,26,0.85) 80%)",
                   boxShadow: `0 12px 36px -12px ${et.color}25`,
                 }}
               >
@@ -767,8 +764,7 @@ export default function LandingPage({ onGetStarted }: Props) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.15 }}
-                className="p-6 rounded-2xl border border-white/8 flex flex-col gap-4"
-                style={{ background: "rgba(22,24,30,0.7)" }}
+                className="testimonial-card p-6 rounded-2xl border flex flex-col gap-4 transition-all duration-300"
               >
                 {/* Stars */}
                 <div className="flex gap-1">
@@ -776,14 +772,14 @@ export default function LandingPage({ onGetStarted }: Props) {
                     <Star key={j} className="w-4 h-4 text-amber-400 fill-amber-400" aria-hidden="true" />
                   ))}
                 </div>
-                <p className="text-stone-300 text-sm leading-relaxed italic flex-1">"{t.quote}"</p>
+                <p className="testimonial-quote text-stone-300 text-sm leading-relaxed italic flex-1">"{t.quote}"</p>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/30 to-amber-700/30 border border-amber-500/25 flex items-center justify-center text-xs font-bold text-amber-300">
+                  <div className="testimonial-avatar w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/30 to-amber-700/30 border border-amber-500/25 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0">
                     {t.avatar}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-white">{t.name}</p>
-                    <p className="text-xs text-stone-500">{t.role}</p>
+                    <p className="testimonial-name text-sm font-bold text-white">{t.name}</p>
+                    <p className="testimonial-role text-xs text-stone-500">{t.role}</p>
                   </div>
                 </div>
               </motion.div>
@@ -857,7 +853,7 @@ export default function LandingPage({ onGetStarted }: Props) {
       <footer className="py-10 px-6 border-t border-white/6 text-center" aria-label="Footer">
         <div className="flex items-center justify-center gap-2.5 mb-3">
           <CelebrateLogo size={24} />
-          <span className="font-editorial font-bold text-base bg-gradient-to-r from-stone-300 to-amber-300 bg-clip-text text-transparent">
+          <span className="brand-wordmark font-editorial font-bold text-base bg-gradient-to-r from-stone-300 to-amber-300 bg-clip-text text-transparent">
             CelebrateAI
           </span>
         </div>

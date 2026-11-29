@@ -23,10 +23,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       id="theme-toggle-btn"
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       title={isDark ? "Switch to Light Mode (Ivory Elegance)" : "Switch to Dark Mode (Midnight Obsidian)"}
-      className={`relative inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-300 cursor-pointer ${
+      className={`relative inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
         isDark
-          ? "bg-white/5 hover:bg-white/10 border-white/15 text-amber-200 hover:text-amber-100 shadow-sm"
-          : "bg-amber-50 hover:bg-amber-100/80 border-amber-300/60 text-stone-900 shadow-sm"
+          ? "bg-white/5 hover:bg-white/10 active:bg-white/15 border-white/15 text-amber-200 hover:text-amber-100 shadow-sm focus-visible:ring-amber-400/50"
+          : "bg-white hover:bg-amber-50 active:bg-amber-100/80 border-slate-900/10 hover:border-amber-400/50 text-slate-800 hover:text-amber-900 shadow-sm shadow-slate-900/5 focus-visible:ring-amber-500/50"
       } ${className}`}
     >
       <div className="relative w-4 h-4 flex items-center justify-center">
@@ -38,9 +38,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
           transition={{ duration: 0.25 }}
         >
           {isDark ? (
-            <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <Moon className="w-4 h-4 text-amber-400" aria-hidden="true" />
           ) : (
-            <Moon className="w-4 h-4 text-amber-600" aria-hidden="true" />
+            <Sun className="w-4 h-4 text-amber-600" aria-hidden="true" />
           )}
         </motion.div>
       </div>
